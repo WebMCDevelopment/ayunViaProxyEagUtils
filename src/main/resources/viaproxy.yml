@@ -1,4 +1,4 @@
-name: ViaProxyEagUtils
-version: 1.0
-author: ayunami2000
-main: me.ayunami2000.ayunViaProxyEagUtils.Main
+name: ${plugin_name}
+version: ${plugin_vers}
+author: ${plugin_athr}
+main: ${plugin_code}.Main

@@ -1,8 +1,9 @@
-.gradle
-.idea
-build
-gradle
-libs
-gradlew
-gradlew.bat
-src/main/resources/*.png
+/.gradle/
+/.vscode/
+/.idea/
+/gradle/
+/build/
+/bin/
+/run/
+/gradlew
+/gradlew.bat

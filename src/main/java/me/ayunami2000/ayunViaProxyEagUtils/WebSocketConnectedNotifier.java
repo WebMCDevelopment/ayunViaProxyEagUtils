@@ -12,50 +12,50 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class WebSocketConnectedNotifier extends ChannelDuplexHandler {
-    private final List<Object> msgsRead = new ArrayList<>();
-    private final List<MsgPromise> msgsWrite = new ArrayList<>();
-    @Override
-    public void userEventTriggered(final ChannelHandlerContext ctx, final Object evt) {
-        if (evt == WebSocketClientProtocolHandler.ClientHandshakeStateEvent.HANDSHAKE_COMPLETE) {
-            ctx.fireChannelActive();
-            ctx.fireUserEventTriggered(evt);
-            ctx.pipeline().remove(this);
-            for (final Object msg : msgsRead)
-                ctx.fireChannelRead(msg);
-            msgsRead.clear();
-            for (final MsgPromise msg : msgsWrite)
-                ctx.write(msg.msg, msg.promise);
-            ctx.flush();
-            msgsWrite.clear();
-        } else if (evt == WebSocketClientProtocolHandler.ClientHandshakeStateEvent.HANDSHAKE_TIMEOUT) {
-            ctx.fireUserEventTriggered(evt);
-            ctx.close();
-        } else {
-            if (evt instanceof SslCompletionEvent && !((SslCompletionEvent) evt).isSuccess()) {
-                ((SslCompletionEvent) evt).cause().printStackTrace();
-            }
-            ctx.fireUserEventTriggered(evt);
-        }
+  private final List<Object> msgsRead = new ArrayList<>();
+  private final List<MsgPromise> msgsWrite = new ArrayList<>();
+  @Override
+  public void userEventTriggered(final ChannelHandlerContext ctx, final Object evt) {
+    if (evt == WebSocketClientProtocolHandler.ClientHandshakeStateEvent.HANDSHAKE_COMPLETE) {
+      ctx.fireChannelActive();
+      ctx.fireUserEventTriggered(evt);
+      ctx.pipeline().remove(this);
+      for (final Object msg : msgsRead)
+        ctx.fireChannelRead(msg);
+      msgsRead.clear();
+      for (final MsgPromise msg : msgsWrite)
+        ctx.write(msg.msg, msg.promise);
+      ctx.flush();
+      msgsWrite.clear();
+    } else if (evt == WebSocketClientProtocolHandler.ClientHandshakeStateEvent.HANDSHAKE_TIMEOUT) {
+      ctx.fireUserEventTriggered(evt);
+      ctx.close();
+    } else {
+      if (evt instanceof SslCompletionEvent && !((SslCompletionEvent) evt).isSuccess()) {
+        ((SslCompletionEvent) evt).cause().printStackTrace();
+      }
+      ctx.fireUserEventTriggered(evt);
     }
-    @Override
-    public void channelActive(final ChannelHandlerContext ctx) {
-        //
+  }
+  @Override
+  public void channelActive(final ChannelHandlerContext ctx) {
+    //
+  }
+  @Override
+  public void channelRead(final ChannelHandlerContext ctx, final Object msg) throws Exception {
+    if (msg instanceof ByteBuf) {
+      msgsRead.add(msg);
+    } else {
+      ctx.fireChannelRead(msg);
     }
-    @Override
-    public void channelRead(final ChannelHandlerContext ctx, final Object msg) throws Exception {
-        if (msg instanceof ByteBuf) {
-            msgsRead.add(msg);
-        } else {
-            ctx.fireChannelRead(msg);
-        }
-    }
+  }
 
-    @Override
-    public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
-        if (msg instanceof WebSocketFrame || msg instanceof ByteBuf) {
-            msgsWrite.add(new MsgPromise(msg, promise));
-        } else {
-            ctx.write(msg, promise);
-        }
+  @Override
+  public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
+    if (msg instanceof WebSocketFrame || msg instanceof ByteBuf) {
+      msgsWrite.add(new MsgPromise(msg, promise));
+    } else {
+      ctx.write(msg, promise);
     }
+  }
 }
