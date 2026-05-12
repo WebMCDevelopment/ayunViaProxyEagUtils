@@ -26,7 +26,7 @@ repositories {
 }
 
 dependencies {
-  compileOnly("net.raphimc:ViaProxy:3.4.11-SNAPSHOT")
+  compileOnly("net.raphimc:ViaProxy:3.4.12-SNAPSHOT")
 }
 
 tasks.named<JavaCompile>("compileJava") {
